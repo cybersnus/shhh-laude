@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from voicelock.backend import Stream
-from voicelock.claude_detect import is_claude_stream
+from shhh_laude.backend import Stream
+from shhh_laude.claude_detect import is_claude_stream
 
 
 def make_stream(**kwargs) -> Stream:

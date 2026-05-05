@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 
 
 class PulseBackend:
-    def __init__(self, client_name: str = "voicelock") -> None:
+    def __init__(self, client_name: str = "shhh-laude") -> None:
         self._client_name = client_name
         self._pulse = pulsectl.Pulse(client_name)
         self._stop = False

@@ -26,8 +26,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.command == "install-systemd":
         from .install_systemd import install
         return install()
+    if args.command == "uninstall-systemd":
+        from .install_systemd import uninstall
+        return uninstall()
 
-    print(f"voicelock: unknown command: {args.command}", file=sys.stderr)
+    print(f"shhh-laude: unknown command: {args.command}", file=sys.stderr)
     return EXIT_USAGE
 
 
@@ -38,7 +41,7 @@ def _run_daemon() -> int:
     try:
         backend = PulseBackend()
     except Exception as exc:
-        print(f"voicelock: cannot connect to pulseaudio: {exc}", file=sys.stderr)
+        print(f"shhh-laude: cannot connect to pulseaudio: {exc}", file=sys.stderr)
         return EXIT_BACKEND
 
     daemon = Daemon(backend)
@@ -61,21 +64,25 @@ def _configure_logging(verbose: bool) -> None:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="voicelock",
+        prog="shhh-laude",
         description=(
             "Watch for Claude Code's mic stream and auto-mute every other "
             "application that holds the microphone open. Restores when "
             "Claude's stream closes."
         ),
     )
-    parser.add_argument("--version", action="version", version=f"voicelock {__version__}")
+    parser.add_argument("--version", action="version", version=f"shhh-laude {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
 
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("daemon", help="run the watcher in the foreground")
     sub.add_parser(
         "install-systemd",
-        help="write a systemd user unit that runs the daemon on login",
+        help="write and enable a systemd user unit that runs the daemon on login",
+    )
+    sub.add_parser(
+        "uninstall-systemd",
+        help="stop, disable, and remove the systemd user unit",
     )
     return parser
 

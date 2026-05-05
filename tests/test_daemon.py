@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from voicelock.backend import Stream, StreamEvent
-from voicelock.daemon import Daemon
+from shhh_laude.backend import Stream, StreamEvent
+from shhh_laude.daemon import Daemon
 
 
 class FakeBackend:
@@ -159,7 +159,7 @@ def test_multiple_claude_streams_only_unmute_when_last_closes() -> None:
 
 
 def test_arecord_under_claude_is_treated_as_claude(monkeypatch) -> None:
-    from voicelock import claude_detect
+    from shhh_laude import claude_detect
 
     def fake_reader(path):
         mapping = {

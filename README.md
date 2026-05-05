@@ -1,10 +1,10 @@
-# voicelock
+# shhh-laude
 
 Auto-mute every other application's microphone while [Claude Code's `/voice`](https://code.claude.com/docs/en/voice-dictation) is recording, and restore them when it stops. Zero config after install — no hotkeys to bind, no commands to remember.
 
 ## Why
 
-When you press your `/voice` key in Claude Code, every other app that holds the mic open (Discord, Zoom, OBS, browser tabs) hears you too. `voicelock` runs a small background daemon that watches PulseAudio for the moment Claude opens the mic and mutes the rest. When Claude's stream closes, the daemon restores exactly what it muted.
+When you press your `/voice` key in Claude Code, every other app that holds the mic open (Discord, Zoom, OBS, browser tabs) hears you too. `shhh-laude` runs a small background daemon that watches PulseAudio for the moment Claude opens the mic and mutes the rest. When Claude's stream closes, the daemon restores exactly what it muted.
 
 The daemon does **not** care which key you've bound `/voice` to (Space, `Super+K`, hold mode, tap mode — all the same). It reacts to the mic stream appearing, not to keypresses.
 
@@ -15,39 +15,33 @@ Linux only, PulseAudio backend (also covers PipeWire via `pipewire-pulse`, the d
 ## Install
 
 ```sh
-git clone https://github.com/filipfastnet/voicelock
-cd voicelock
+git clone https://github.com/cybersnus/shhh-laude
+cd shhh-laude
 pip install --user .
+shhh-laude install-systemd
 ```
 
-Then install and start the systemd user service:
-
-```sh
-voicelock install-systemd
-systemctl --user daemon-reload
-systemctl --user enable --now voicelock.service
-```
-
-That's it. Open Claude Code, run `/voice`, dictate normally. Other apps stay quiet.
+That's it. The `install-systemd` step writes the user-level service, reloads systemd, and starts it. Open Claude Code, run `/voice`, dictate — other apps stay quiet.
 
 Verify it's running:
 
 ```sh
-systemctl --user status voicelock.service
-journalctl --user -u voicelock.service -f
+systemctl --user status shhh-laude.service
+journalctl --user -u shhh-laude.service -f
 ```
 
 ## Uninstall
 
 ```sh
-systemctl --user disable --now voicelock.service
-rm ~/.config/systemd/user/voicelock.service
-pip uninstall voicelock
+shhh-laude uninstall-systemd
+pip uninstall shhh-laude
 ```
+
+`uninstall-systemd` stops the service, disables it on login, and removes the unit file.
 
 ## How it identifies Claude Code's stream
 
-Each PulseAudio source-output exposes a process pid. `voicelock` walks the pid (and its ancestors up to 20 hops) and treats the stream as Claude's if **any** of these is true at any step:
+Each PulseAudio source-output exposes a process pid. `shhh-laude` walks the pid (and its ancestors up to 20 hops) and treats the stream as Claude's if **any** of these is true at any step:
 
 1. `/proc/<pid>/comm == "claude"`
 2. `/proc/<pid>/exe` resolves to a path whose basename is `claude` or that contains `/claude/` (catches the versioned single-binary distribution at `~/.local/share/claude/versions/<version>`)
@@ -62,7 +56,7 @@ Anything else gets muted while Claude is recording.
 If you don't want the unit, run the daemon yourself:
 
 ```sh
-voicelock daemon
+shhh-laude daemon
 ```
 
 Add it to your desktop's autostart, or run it under any process supervisor of your choice.
@@ -79,7 +73,7 @@ Tests use a fake event-driven backend, so they don't touch real audio.
 ## Troubleshooting
 
 - **`cannot connect to pulseaudio`** — confirm `pactl info` works as your user. The daemon connects to the user's PulseAudio socket; it must run as you, not as root.
-- **Claude's stream gets muted too** — your Claude process or its `arecord`/`rec` child shows up under an unusual name. Run `voicelock daemon -v` directly and watch the logs while you trigger `/voice`. File an issue with the output of `pactl list source-outputs`.
+- **Claude's stream gets muted too** — your Claude process or its `arecord`/`rec` child shows up under an unusual name. Run `shhh-laude daemon -v` directly and watch the logs while you trigger `/voice`. File an issue with the output of `pactl list source-outputs`.
 - **A muted stream stayed muted after the daemon crashed** — `pactl list source-outputs short` shows the stream id; `pactl set-source-output-mute <id> 0` unmutes it.
 
 ## Future
