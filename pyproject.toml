@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voicelock"
+version = "0.3.0"
+description = "Mute every other application's microphone while you dictate to Claude Code (or any other voice tool)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+authors = [{ name = "Filip", email = "filip@labelf.ai" }]
+keywords = ["claude-code", "voice", "dictation", "pulseaudio", "pipewire", "microphone", "mute"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Utilities",
+]
+dependencies = ["pulsectl>=23.5.2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/filipfastnet/voicelock"
+Issues = "https://github.com/filipfastnet/voicelock/issues"
+
+[project.scripts]
+voicelock = "voicelock.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voicelock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
